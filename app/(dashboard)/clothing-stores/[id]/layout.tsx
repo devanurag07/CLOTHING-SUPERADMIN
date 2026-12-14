@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { PlanBadge } from "@/components/clothing-stores/plan";
 import { ClothingStoreContext } from "@/components/clothing-stores/store-context";
 import { Badge } from "@/components/ui/badge";
 import { createStoreApi, StoreConsoleProvider } from "@/features/store-console";
@@ -69,6 +70,7 @@ export default function ClothingStoreLayout({ children }: { children: React.Reac
               <div>
                 <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight">
                   {store?.name ?? "…"}
+                  {store && <PlanBadge store={store} />}
                   {store && !store.is_active && <Badge variant="secondary">{t("clothingStoresIdLayout.inactive")}</Badge>}
                 </h1>
                 <p className="font-mono text-sm text-muted-foreground">

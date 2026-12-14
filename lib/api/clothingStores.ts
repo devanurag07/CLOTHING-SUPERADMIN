@@ -1,5 +1,9 @@
 import api from "./axios_api";
 
+/** Trial accounts stop at TRIAL_TRYON_LIMIT try-ons; paid accounts have no cap. */
+export type ClothingPlan = "trial" | "paid";
+export const TRIAL_TRYON_LIMIT = 100;
+
 export interface ClothingStore {
   id: number;
   name: string;
@@ -9,6 +13,11 @@ export interface ClothingStore {
   state: string;
   contact_person: string;
   is_active: boolean;
+  plan: ClothingPlan;
+  tryons_used: number;
+  /** null on a paid account */
+  tryon_limit: number | null;
+  tryons_remaining: number | null;
   garment_count: number | null;
   category_count: number | null;
   created_at: string;
@@ -24,6 +33,8 @@ export interface ClothingStoreInput {
   state?: string;
   contact_person?: string;
   is_active?: boolean;
+  /** Super admin only; the backend refuses it from clothing admins. */
+  plan?: ClothingPlan;
 }
 
 const BASE = "/admin/platform/clothing-stores/";

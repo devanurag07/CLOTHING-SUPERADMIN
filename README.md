@@ -12,6 +12,8 @@ Super admin shows the **same dashboard** at *Analytics → Clothing Stores* (`/a
 Super admin creates clothing admins at *Clothing Stores → Clothing Admins* (`/clothing-stores/admins`): username + password, turn access on/off, reset password.
 Turning access off signs them out on their next request. Super admins can also sign in here.
 
+**Trial / Paid.** Stores created here are always **Trial** accounts (the mirror stops after 100 try-ons). This panel shows each store's plan and usage but can't change it: only TMS super admin can convert a store to Paid. `lib/clothing-plan.ts` (`CAN_SET_PLAN`) is the one file that differs from super admin's copy.
+
 ## API (backend `ADMIN---DJANGO`, app `clothing_store`)
 
 | | |

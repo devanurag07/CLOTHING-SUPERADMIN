@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PlanBadge } from "@/components/clothing-stores/plan";
 import { CreateClothingStoreDialog } from "@/components/clothing-stores/CreateClothingStoreDialog";
 import { LoadingState } from "@/components/layout/LoadingState";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -89,7 +90,10 @@ export default function ClothingStoresPage() {
                     <p className="font-mono text-[11px] text-muted-foreground">{s.code}</p>
                   </div>
                 </div>
-                {!s.is_active && <Badge variant="secondary">{t("clothingStores.inactive")}</Badge>}
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <PlanBadge store={s} />
+                  {!s.is_active && <Badge variant="secondary">{t("clothingStores.inactive")}</Badge>}
+                </div>
               </div>
               <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">

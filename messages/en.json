@@ -447,5 +447,29 @@
       "active": "Active",
       "inactive": "Inactive"
     }
+  },
+  "clothingPlan": {
+    "account": "Account",
+    "trial": "Trial",
+    "paid": "Paid",
+    "trialUsage": "Trial · {used}/{limit}",
+    "createTrialHint": "Starts as a trial account: the mirror stops after {limit} try-ons until TMS super admin converts it to paid.",
+    "createPaidHint": "Paid account: no limit on try-ons.",
+    "trialDescription": "Free trial: the mirror stops after {limit} try-ons.",
+    "paidDescription": "Paid account: no limit on try-ons.",
+    "tryonsUsed": "{used} of {limit} try-ons used",
+    "tryonsUsedPaid": "{used} try-ons so far",
+    "remaining": "{count} left",
+    "limitReached": "Limit reached",
+    "convertToPaid": "Convert to paid",
+    "moveToTrial": "Move back to trial",
+    "convertedToPaid": "Converted to a paid account",
+    "movedToTrial": "Moved back to trial",
+    "convertTitle": "Convert {name} to paid?",
+    "convertBody": "The try-on limit is lifted right away. Their mirror keeps working with no cap.",
+    "moveTitle": "Move {name} back to trial?",
+    "moveBody": "They have used {used} try-ons. A trial stops at {limit}, so the mirror may stop working straight away.",
+    "onlySuperAdmin": "Only TMS super admin can convert this account to paid.",
+    "cancel": "Cancel"
   }
 }

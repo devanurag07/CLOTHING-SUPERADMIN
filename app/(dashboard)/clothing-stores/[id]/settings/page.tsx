@@ -5,6 +5,7 @@ import { KeyRound, Loader2, Power } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PlanCard } from "@/components/clothing-stores/plan";
 import { useClothingStore } from "@/components/clothing-stores/store-context";
 import {
   AlertDialog,
@@ -109,6 +110,8 @@ export default function ClothingStoreSettingsPage() {
       </Card>
 
       <div className="space-y-6">
+        <PlanCard store={store} onChanged={reload} />
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

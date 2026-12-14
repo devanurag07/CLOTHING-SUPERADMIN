@@ -9,10 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlanBadge } from "@/components/clothing-stores/plan";
 import { apiErrorMessage, createStoreApi } from "@/features/store-console";
 import { IMAGE_ACCEPT, uploadImage, validateImage } from "@/features/store-console/upload";
 import api from "@/lib/api/axios_api";
-import { clothingStoreConsoleBase, createClothingStore, type ClothingStore } from "@/lib/api/clothingStores";
+import {
+  clothingStoreConsoleBase,
+  createClothingStore,
+  TRIAL_TRYON_LIMIT,
+  type ClothingPlan,
+  type ClothingStore,
+} from "@/lib/api/clothingStores";
+import { CAN_SET_PLAN } from "@/lib/clothing-plan";
 
 function randomPassword() {
   const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -32,7 +41,10 @@ export function CreateClothingStoreDialog({
   onCreated: (store: ClothingStore) => void;
 }) {
   const t = useTranslations();
+  const tp = useTranslations("clothingPlan");
   const [form, setForm] = useState(() => ({ ...EMPTY, password: randomPassword() }));
+  // Every new store is a trial unless super admin picks Paid.
+  const [plan, setPlan] = useState<ClothingPlan>("trial");
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<{ store: ClothingStore; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -64,6 +76,7 @@ export function CreateClothingStoreDialog({
       setCreated(null);
       setCopied(false);
       setForm({ ...EMPTY, password: randomPassword() });
+      setPlan("trial");
       setWatermark(null);
       setWatermarkFailed(false);
     }
@@ -74,7 +87,11 @@ export function CreateClothingStoreDialog({
     if (form.password.length < 6) return toast.error(t("toasts.passwordMustBeAtLeast6"));
     setSaving(true);
     try {
-      const store = await createClothingStore({ ...form, code: form.code.trim() || undefined });
+      const store = await createClothingStore({
+        ...form,
+        code: form.code.trim() || undefined,
+        ...(CAN_SET_PLAN ? { plan } : {}),
+      });
       if (watermark) {
         // The store exists now: upload to it and save. A failure here doesn't undo the store.
         try {
@@ -120,6 +137,10 @@ export function CreateClothingStoreDialog({
                 <p className="text-xs text-muted-foreground">{t("createClothingStoreDialog.password")}</p>
                 <p className="font-mono text-lg">{created.password}</p>
               </div>
+              <div>
+                <p className="text-xs text-muted-foreground">{tp("account")}</p>
+                <PlanBadge store={created.store} />
+              </div>
               <p className="text-xs text-muted-foreground">{t("createClothingStoreDialog.thePasswordIsnTShownAgain")}</p>
               {watermarkFailed && (
                 <p className="text-xs text-destructive">{t("createClothingStoreDialog.theWatermarkDidnTUploadAdd")}</p>
@@ -139,6 +160,19 @@ export function CreateClothingStoreDialog({
               <DialogDescription>{t("createClothingStoreDialog.createsTheStoreIdTheStore")}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 sm:grid-cols-2">
+              <Field label={tp("account")} className="sm:col-span-2">
+                {CAN_SET_PLAN ? (
+                  <Tabs value={plan} onValueChange={(v) => setPlan(v as ClothingPlan)}>
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="trial">{tp("trial")}</TabsTrigger>
+                      <TabsTrigger value="paid">{tp("paid")}</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                ) : null}
+                <p className="text-xs text-muted-foreground">
+                  {plan === "paid" ? tp("createPaidHint") : tp("createTrialHint", { limit: TRIAL_TRYON_LIMIT })}
+                </p>
+              </Field>
               <Field label={t("createClothingStoreDialog.storeName")} className="sm:col-span-2">
                 <Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("createClothingStoreDialog.eGManyavarMgRoad")} autoFocus />
               </Field>
