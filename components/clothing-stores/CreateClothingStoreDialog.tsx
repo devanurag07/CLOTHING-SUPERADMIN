@@ -48,25 +48,11 @@ export function CreateClothingStoreDialog({
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<{ store: ClothingStore; password: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  // Uploads go to a per-store endpoint, so the watermark waits here until the store exists.
+  // Uploads go to a per-store endpoint, so the logo and watermark wait here until the store exists.
+  const [logo, setLogo] = useState<File | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [watermark, setWatermark] = useState<File | null>(null);
-  const [watermarkPreview, setWatermarkPreview] = useState<string | null>(null);
   const [watermarkFailed, setWatermarkFailed] = useState(false);
-  const watermarkInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!watermark) return setWatermarkPreview(null);
-    const url = URL.createObjectURL(watermark);
-    setWatermarkPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [watermark]);
-
-  const pickWatermark = (file?: File) => {
-    if (!file) return;
-    const invalid = validateImage(file);
-    if (invalid) return toast.error(invalid);
-    setWatermark(file);
-  };
 
   const set = (k: keyof typeof EMPTY, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -77,6 +63,8 @@ export function CreateClothingStoreDialog({
       setCopied(false);
       setForm({ ...EMPTY, password: randomPassword() });
       setPlan("trial");
+      setLogo(null);
+      setLogoFailed(false);
       setWatermark(null);
       setWatermarkFailed(false);
     }
@@ -92,10 +80,19 @@ export function CreateClothingStoreDialog({
         code: form.code.trim() || undefined,
         ...(CAN_SET_PLAN ? { plan } : {}),
       });
-      if (watermark) {
-        // The store exists now: upload to it and save. A failure here doesn't undo the store.
+      // The store exists now: upload to it and save. A failure here doesn't undo the store.
+      const storeApi = createStoreApi(api, clothingStoreConsoleBase(store.id));
+      if (logo) {
         try {
-          const storeApi = createStoreApi(api, clothingStoreConsoleBase(store.id));
+          // The big logo in the middle of the mirror's home screen.
+          await storeApi.updateBranding({ logo_image: await uploadImage(storeApi, logo) });
+        } catch (e) {
+          setLogoFailed(true);
+          toast.error(`Store created, but the logo didn’t upload: ${e instanceof Error ? e.message : apiErrorMessage(e)}`);
+        }
+      }
+      if (watermark) {
+        try {
           await storeApi.updateSettings({ watermark_image: await uploadImage(storeApi, watermark) });
         } catch (e) {
           setWatermarkFailed(true);
@@ -142,6 +139,7 @@ export function CreateClothingStoreDialog({
                 <PlanBadge store={created.store} />
               </div>
               <p className="text-xs text-muted-foreground">{t("createClothingStoreDialog.thePasswordIsnTShownAgain")}</p>
+              {logoFailed && <p className="text-xs text-destructive">{t("createClothingStoreDialog.theLogoDidnTUpload")}</p>}
               {watermarkFailed && (
                 <p className="text-xs text-destructive">{t("createClothingStoreDialog.theWatermarkDidnTUploadAdd")}</p>
               )}
@@ -204,45 +202,22 @@ export function CreateClothingStoreDialog({
                   </Button>
                 </div>
               </Field>
+              <Field label={t("createClothingStoreDialog.storeLogoOptional")} className="sm:col-span-2">
+                <ImagePicker
+                  file={logo}
+                  onFile={setLogo}
+                  alt={t("createClothingStoreDialog.storeLogo")}
+                  hint={t("createClothingStoreDialog.storeLogoHint")}
+                  removeLabel={t("createClothingStoreDialog.remove")}
+                />
+              </Field>
               <Field label={t("createClothingStoreDialog.resultWatermarkOptional")} className="sm:col-span-2">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => watermarkInput.current?.click()}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      pickWatermark(e.dataTransfer.files?.[0]);
-                    }}
-                    className="flex aspect-[3/1] w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/40 text-muted-foreground hover:text-foreground"
-                  >
-                    {watermarkPreview ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={watermarkPreview} alt={t("createClothingStoreDialog.watermark")} className="h-full w-full object-contain" />
-                    ) : (
-                      <ImagePlus className="h-5 w-5" />
-                    )}
-                  </button>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-xs text-muted-foreground">
-                      {t("createClothingStoreDialog.bakedOntoTheTopLeftCorner")}
-                    </p>
-                    {watermark && (
-                      <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => setWatermark(null)}>
-                        <Trash2 className="h-3.5 w-3.5" /> {t("createClothingStoreDialog.remove")}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                <input
-                  ref={watermarkInput}
-                  type="file"
-                  accept={IMAGE_ACCEPT}
-                  className="hidden"
-                  onChange={(e) => {
-                    pickWatermark(e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
+                <ImagePicker
+                  file={watermark}
+                  onFile={setWatermark}
+                  alt={t("createClothingStoreDialog.watermark")}
+                  hint={t("createClothingStoreDialog.bakedOntoTheTopLeftCorner")}
+                  removeLabel={t("createClothingStoreDialog.remove")}
                 />
               </Field>
             </div>
@@ -267,5 +242,79 @@ function Field({ label, className, children }: { label: string; className?: stri
       <Label>{label}</Label>
       {children}
     </div>
+  );
+}
+
+/** Pick (or drop) one image; it is uploaded after the store is created. */
+function ImagePicker({
+  file,
+  onFile,
+  alt,
+  hint,
+  removeLabel,
+}: {
+  file: File | null;
+  onFile: (file: File | null) => void;
+  alt: string;
+  hint: string;
+  removeLabel: string;
+}) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!file) return setPreview(null);
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const pick = (next?: File) => {
+    if (!next) return;
+    const invalid = validateImage(next);
+    if (invalid) return toast.error(invalid);
+    onFile(next);
+  };
+
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pick(e.dataTransfer.files?.[0]);
+          }}
+          className="flex aspect-[3/1] w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/40 text-muted-foreground hover:text-foreground"
+        >
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt={alt} className="h-full w-full object-contain" />
+          ) : (
+            <ImagePlus className="h-5 w-5" />
+          )}
+        </button>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-xs text-muted-foreground">{hint}</p>
+          {file && (
+            <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => onFile(null)}>
+              <Trash2 className="h-3.5 w-3.5" /> {removeLabel}
+            </Button>
+          )}
+        </div>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept={IMAGE_ACCEPT}
+        className="hidden"
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+    </>
   );
 }

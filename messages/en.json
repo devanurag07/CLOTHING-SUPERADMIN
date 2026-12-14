@@ -78,7 +78,11 @@
     "bakedOntoTheTopLeftCorner": "Baked onto the top-left corner of every try-on result. A transparent PNG works best. Can be changed later in Customise.",
     "remove": "Remove",
     "cancel": "Cancel",
-    "createStore": "Create store"
+    "createStore": "Create store",
+    "storeLogoOptional": "Store logo (optional)",
+    "storeLogo": "Store logo",
+    "storeLogoHint": "Shown large in the middle of the mirror’s home screen. Without one, the mirror shows the TryMyStyle logo. Can be changed later in Customise.",
+    "theLogoDidnTUpload": "The logo didn’t upload. Add it from the store’s Customise tab."
   },
   "appSidebar": {
     "superAdmin": "Clothing Admin",
