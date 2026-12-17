@@ -36,7 +36,16 @@
     "theyCanSignInAgainRight": "They can sign in again right away.",
     "cancel": "Cancel",
     "deactivateTpl": "Deactivate {name}?",
-    "activateTpl": "Activate {name}?"
+    "activateTpl": "Activate {name}?",
+    "poweredByTitle": "“Powered by” logo",
+    "poweredByDescription": "Shown at the bottom of this store’s mirror home screen. Leave it empty to show the Sigma Display logo.",
+    "poweredByLogo": "Partner logo",
+    "poweredByHint": "A wide PNG with a transparent background works best. It is saved as soon as it uploads.",
+    "poweredByPreview": "Preview on the mirror",
+    "poweredBy": "Powered by",
+    "poweredByRemove": "Remove logo",
+    "poweredBySaved": "“Powered by” logo saved",
+    "poweredByRemoved": "“Powered by” logo removed"
   },
   "clothingStores": {
     "clothingStores": "Clothing Stores",
@@ -393,7 +402,7 @@
       "male": "Men",
       "female": "Women",
       "unisex": "Unisex",
-      "unknown": "Custom looks"
+      "unknown": "Not recorded"
     },
     "kpi": {
       "tryons": "Try-ons",

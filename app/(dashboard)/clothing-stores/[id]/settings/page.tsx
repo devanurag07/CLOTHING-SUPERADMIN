@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { KeyRound, Loader2, Power } from "lucide-react";
+import { BadgeCheck, KeyRound, Loader2, Power } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiErrorMessage } from "@/features/store-console";
+import { ImageField } from "@/features/store-console/components/fields";
 import { updateClothingStore } from "@/lib/api/clothingStores";
 
 const FIELDS = [
@@ -42,6 +43,7 @@ export default function ClothingStoreSettingsPage() {
   const [password, setPassword] = useState("");
   const [resetting, setResetting] = useState(false);
   const [confirmToggle, setConfirmToggle] = useState(false);
+  const [savingLogo, setSavingLogo] = useState(false);
 
   useEffect(() => {
     if (store) setForm({ name: store.name, contact_person: store.contact_person, address: store.address, city: store.city, state: store.state });
@@ -73,6 +75,20 @@ export default function ClothingStoreSettingsPage() {
       toast.error(apiErrorMessage(e));
     } finally {
       setResetting(false);
+    }
+  };
+
+  // "Powered by" logo on the mirror's home screen: saved as soon as it is uploaded or removed.
+  const savePoweredBy = async (url: string) => {
+    setSavingLogo(true);
+    try {
+      await updateClothingStore(store.id, { powered_by_logo: url });
+      reload();
+      toast.success(url ? t("idSettings.poweredBySaved") : t("idSettings.poweredByRemoved"));
+    } catch (e) {
+      toast.error(apiErrorMessage(e));
+    } finally {
+      setSavingLogo(false);
     }
   };
 
@@ -111,6 +127,39 @@ export default function ClothingStoreSettingsPage() {
 
       <div className="space-y-6">
         <PlanCard store={store} onChanged={reload} />
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BadgeCheck className="h-4 w-4" /> {t("idSettings.poweredByTitle")}
+            </CardTitle>
+            <CardDescription>{t("idSettings.poweredByDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ImageField
+              label={t("idSettings.poweredByLogo")}
+              value={store.powered_by_logo ?? ""}
+              onChange={(url) => void savePoweredBy(url)}
+              aspect="aspect-[3/1]"
+              hint={t("idSettings.poweredByHint")}
+            />
+            {store.powered_by_logo && (
+              <div className="space-y-2">
+                <Label>{t("idSettings.poweredByPreview")}</Label>
+                <div className="flex items-center justify-center gap-4 rounded-lg bg-black px-6 py-5">
+                  <span className="text-lg text-gray-300">{t("idSettings.poweredBy")}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={store.powered_by_logo} alt="" className="h-9 w-auto max-w-[220px] object-contain" />
+                </div>
+              </div>
+            )}
+            {store.powered_by_logo && (
+              <Button variant="outline" onClick={() => void savePoweredBy("")} disabled={savingLogo}>
+                {savingLogo && <Loader2 className="h-4 w-4 animate-spin" />} {t("idSettings.poweredByRemove")}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

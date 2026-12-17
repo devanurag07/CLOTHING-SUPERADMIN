@@ -1,7 +1,7 @@
 /** Clothing analytics across all clothing stores — GET /admin/platform/clothing-stores/analytics/ */
 
 export type ClothingDateRange = "today" | "week" | "month" | "last_month" | "6months" | "1year" | "overall";
-/** The garment's side: who the customer was shopping for. `unknown` = custom looks (no catalogue garment). */
+/** The garment's side: who the customer was shopping for. Custom looks count under the gender the customer picked; `unknown` = older custom-look try-ons whose gender could not be recovered. */
 export type ClothingSide = "male" | "female" | "unisex" | "unknown";
 
 export interface ClothingFilters {

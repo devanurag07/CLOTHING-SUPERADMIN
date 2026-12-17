@@ -18,6 +18,8 @@ export interface ClothingStore {
   /** null on a paid account */
   tryon_limit: number | null;
   tryons_remaining: number | null;
+  /** Partner logo in the mirror's "Powered by" footer ("" = the built-in one). */
+  powered_by_logo?: string;
   garment_count: number | null;
   category_count: number | null;
   created_at: string;
@@ -35,6 +37,8 @@ export interface ClothingStoreInput {
   is_active?: boolean;
   /** Super admin only; the backend refuses it from clothing admins. */
   plan?: ClothingPlan;
+  /** "" removes it. */
+  powered_by_logo?: string;
 }
 
 const BASE = "/admin/platform/clothing-stores/";
