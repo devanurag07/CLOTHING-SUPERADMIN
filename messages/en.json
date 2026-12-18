@@ -45,7 +45,11 @@
     "poweredBy": "Powered by",
     "poweredByRemove": "Remove logo",
     "poweredBySaved": "“Powered by” logo saved",
-    "poweredByRemoved": "“Powered by” logo removed"
+    "poweredByRemoved": "“Powered by” logo removed",
+    "sigmaTitle": "Sigma Display watermark",
+    "sigmaDescription": "Show the Sigma Display logo in the bottom-right corner of every try-on photo on this store’s mirror.",
+    "sigmaShown": "Sigma Display watermark turned on",
+    "sigmaHidden": "Sigma Display watermark turned off"
   },
   "clothingStores": {
     "clothingStores": "Clothing Stores",

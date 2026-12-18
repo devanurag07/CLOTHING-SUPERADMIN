@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { apiErrorMessage } from "@/features/store-console";
 import { ImageField } from "@/features/store-console/components/fields";
 import { updateClothingStore } from "@/lib/api/clothingStores";
@@ -44,6 +45,7 @@ export default function ClothingStoreSettingsPage() {
   const [resetting, setResetting] = useState(false);
   const [confirmToggle, setConfirmToggle] = useState(false);
   const [savingLogo, setSavingLogo] = useState(false);
+  const [savingSigma, setSavingSigma] = useState(false);
 
   useEffect(() => {
     if (store) setForm({ name: store.name, contact_person: store.contact_person, address: store.address, city: store.city, state: store.state });
@@ -89,6 +91,20 @@ export default function ClothingStoreSettingsPage() {
       toast.error(apiErrorMessage(e));
     } finally {
       setSavingLogo(false);
+    }
+  };
+
+  // Sigma Display mark bottom-right of every try-on result on the mirror.
+  const saveSigma = async (on: boolean) => {
+    setSavingSigma(true);
+    try {
+      await updateClothingStore(store.id, { show_sigma_logo: on });
+      reload();
+      toast.success(on ? t("idSettings.sigmaShown") : t("idSettings.sigmaHidden"));
+    } catch (e) {
+      toast.error(apiErrorMessage(e));
+    } finally {
+      setSavingSigma(false);
     }
   };
 
@@ -158,6 +174,18 @@ export default function ClothingStoreSettingsPage() {
                 {savingLogo && <Loader2 className="h-4 w-4 animate-spin" />} {t("idSettings.poweredByRemove")}
               </Button>
             )}
+            <div className="flex items-start justify-between gap-4 border-t pt-4">
+              <div className="space-y-1">
+                <Label htmlFor="show-sigma-logo">{t("idSettings.sigmaTitle")}</Label>
+                <p className="text-sm text-muted-foreground">{t("idSettings.sigmaDescription")}</p>
+              </div>
+              <Switch
+                id="show-sigma-logo"
+                checked={store.show_sigma_logo !== false}
+                disabled={savingSigma}
+                onCheckedChange={(on) => void saveSigma(on)}
+              />
+            </div>
           </CardContent>
         </Card>
 

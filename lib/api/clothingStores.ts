@@ -20,6 +20,8 @@ export interface ClothingStore {
   tryons_remaining: number | null;
   /** Partner logo in the mirror's "Powered by" footer ("" = the built-in one). */
   powered_by_logo?: string;
+  /** Sigma Display mark bottom-right of try-on results (default on). */
+  show_sigma_logo?: boolean;
   garment_count: number | null;
   category_count: number | null;
   created_at: string;
@@ -39,6 +41,7 @@ export interface ClothingStoreInput {
   plan?: ClothingPlan;
   /** "" removes it. */
   powered_by_logo?: string;
+  show_sigma_logo?: boolean;
 }
 
 const BASE = "/admin/platform/clothing-stores/";
